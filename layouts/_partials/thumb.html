@@ -1,0 +1,28 @@
+{{- /* Thumbnail for a list entry: front matter `thumbnail`, else the first image
+       in the post's folder, else a YouTube frame, else a colored tile. */ -}}
+{{- $src := "" -}}
+{{- $imgs := .Resources.ByType "image" -}}
+{{- with .Params.thumbnail }}
+  {{- with $.Resources.GetMatch . }}{{ $imgs = slice . }}{{ end }}
+{{- end -}}
+{{- $processable := slice "jpeg" "png" "gif" "webp" -}}
+{{- with index $imgs 0 -}}
+  {{- if in $processable .MediaType.SubType -}}
+    {{- $src = (.Fill "336x224 Center q80").RelPermalink -}}
+  {{- else -}}
+    {{- $src = .RelPermalink -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $src -}}
+  {{- with findRESubmatch `youtube(?:-nocookie)?\.com/embed/([A-Za-z0-9_-]{11})` .RawContent 1 -}}
+    {{- $src = printf "https://i.ytimg.com/vi/%s/mqdefault.jpg" (index (index . 0) 1) -}}
+  {{- end -}}
+{{- end -}}
+<div class="entry-thumb" aria-hidden="true">
+{{- if $src }}<img src="{{ $src }}" alt="" loading="lazy">
+{{- else }}
+  {{- $label := "" }}{{ with .Params.tags }}{{ $label = index (complement (slice "planet") .) 0 }}{{ end }}
+  {{- $hue := mod (mul (len .Title) 47) 360 }}
+  <div class="thumb-tile" style="--h:{{ $hue }}"><span>{{ $label }}</span></div>
+{{- end }}
+</div>
