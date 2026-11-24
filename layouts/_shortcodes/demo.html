@@ -1,0 +1,21 @@
+{{- /* Embed an interactive page from assets/ in an iframe. It is published
+       only when a page using it is built, so a draft's demo stays private.
+       The page may post {demoHeight: px} to size its frame.
+       Usage: {{< demo src="demos/x.html" title="..." height="620px" >}} */ -}}
+{{- $src := .Get "src" -}}
+{{- with resources.Get $src -}}
+<div class="demo"><iframe src="{{ .RelPermalink }}" title="{{ $.Get "title" }}" loading="lazy" style="height:{{ $.Get "height" | default "620px" | safeCSS }}"></iframe></div>
+<p class="demo-link"><a href="{{ .Permalink }}">Open the animation on its own page</a></p>
+{{- if not ($.Page.Scratch.Get "demoResize") }}{{ $.Page.Scratch.Set "demoResize" true }}
+<script>
+window.addEventListener("message", e => {
+  const h = e.data && e.data.demoHeight;
+  if (!h) return;
+  for (const f of document.querySelectorAll(".demo iframe"))
+    if (f.contentWindow === e.source) f.style.height = h + "px";
+});
+</script>
+{{- end }}
+{{- else -}}
+{{- errorf "demo shortcode: %q not found in assets/" $src -}}
+{{- end -}}

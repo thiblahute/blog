@@ -18,3 +18,7 @@
   .post-entry.has-thumb{grid-template-columns:minmax(0,1fr) 96px;column-gap:12px}
   .post-entry.has-thumb>.entry-thumb,.thumb-tile{min-height:72px}
 }
+.post-content img[src$=".svg"]{background:#fff;padding:.6rem}
+.demo{margin:1.5rem 0}
+.demo iframe{width:100%;border:0;border-radius:8px;display:block}
+.demo-link{font-size:.9em;margin-top:-.8rem}

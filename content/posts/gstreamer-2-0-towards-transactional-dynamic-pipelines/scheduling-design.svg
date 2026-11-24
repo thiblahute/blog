@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 420" width="820" height="420" font-family="Maven Pro, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#670164"/>
+    </marker>
+    <marker id="arrow-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8a7a8a"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#e08600"/>
+    </marker>
+  </defs>
+
+  <!-- Executor -->
+  <rect x="160" y="8" width="655" height="404" rx="20" fill="#f3e6f2" stroke="#670164" stroke-width="2"/>
+  <text x="182" y="42" font-size="22" font-weight="600" fill="#670164">Executor</text>
+  <text x="284" y="42" font-size="19" fill="#6d6272">yours, or the default one</text>
+
+  <!-- Application -->
+  <rect x="0" y="72" width="130" height="56" rx="28" fill="#404040"/>
+  <text x="65" y="107" text-anchor="middle" font-size="20" font-weight="600" fill="#ffffff">Application</text>
+  <path d="M130,100 L296,100" stroke="#670164" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+
+  <!-- Control task -->
+  <rect x="300" y="60" width="380" height="80" rx="14" fill="#670164"/>
+  <text x="490" y="96" text-anchor="middle" font-size="26" font-weight="600" fill="#ffffff">Control task</text>
+  <text x="490" y="124" text-anchor="middle" font-size="18" fill="#f3e6f2">states · graph · links · bus</text>
+
+  <!-- The control task manages the pipeline, elements ask -->
+  <path d="M340,142 L340,192" stroke="#670164" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+  <text x="352" y="172" font-size="17" fill="#670164">manages</text>
+  <path d="M495,234 L495,144" stroke="#8a7a8a" stroke-width="2.5" stroke-dasharray="7 6" fill="none" marker-end="url(#arrow-grey)"/>
+  <text x="507" y="192" font-size="17" fill="#6d6272">ask</text>
+
+  <!-- Pipeline -->
+  <rect x="190" y="196" width="600" height="150" rx="16" fill="#ffffff" stroke="#b58db3" stroke-width="2"/>
+  <text x="210" y="224" font-size="20" font-weight="600" fill="#670164">Pipeline</text>
+
+  <!-- source, with its src pad and the pad task on it -->
+  <rect x="210" y="236" width="160" height="84" rx="12" fill="#ffffff" stroke="#670164" stroke-width="2.5"/>
+  <text x="290" y="262" text-anchor="middle" font-size="22" fill="#404040">source</text>
+  <rect x="244" y="276" width="104" height="26" rx="13" fill="#ffe9cc" stroke="#ff9900" stroke-width="1.5"/>
+  <text x="296" y="294" text-anchor="middle" font-size="15" fill="#8a4b00">pad task</text>
+  <path d="M348,289 L362,289" stroke="#ff9900" stroke-width="1.5"/>
+  <rect x="362" y="281" width="16" height="16" rx="3" fill="#670164"/>
+
+  <!-- filter, sink pad and src pad -->
+  <rect x="420" y="236" width="150" height="84" rx="12" fill="#ffffff" stroke="#670164" stroke-width="2.5"/>
+  <text x="495" y="286" text-anchor="middle" font-size="22" fill="#404040">filter</text>
+  <rect x="412" y="281" width="16" height="16" rx="3" fill="#670164"/>
+  <rect x="562" y="281" width="16" height="16" rx="3" fill="#670164"/>
+
+  <!-- sink, sink pad -->
+  <rect x="620" y="236" width="150" height="84" rx="12" fill="#ffffff" stroke="#670164" stroke-width="2.5"/>
+  <text x="695" y="286" text-anchor="middle" font-size="22" fill="#404040">sink</text>
+  <rect x="612" y="281" width="16" height="16" rx="3" fill="#670164"/>
+
+  <!-- push, pad to pad -->
+  <path d="M378,289 L408,289" stroke="#670164" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+  <text x="394" y="274" text-anchor="middle" font-size="15" fill="#670164">push</text>
+  <path d="M578,289 L608,289" stroke="#670164" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+  <text x="594" y="274" text-anchor="middle" font-size="15" fill="#670164">push</text>
+
+  <!-- The executor's worker threads run every task -->
+  <rect x="190" y="360" width="600" height="40" rx="12" fill="#ffe9cc" stroke="#ff9900" stroke-width="1.5"/>
+  <text x="490" y="386" text-anchor="middle" font-size="18" fill="#8a4b00">worker threads: run the tasks</text>
+  <path d="M296,358 L296,306" stroke="#e08600" stroke-width="2.5" stroke-dasharray="6 5" fill="none" marker-end="url(#arrow-orange)"/>
+  <text x="304" y="340" font-size="15" fill="#8a4b00">runs</text>
+  <path d="M790,380 L803,380 L803,100 L684,100" stroke="#e08600" stroke-width="2.5" stroke-dasharray="6 5" fill="none" marker-end="url(#arrow-orange)"/>
+  <text x="742" y="92" text-anchor="middle" font-size="15" fill="#8a4b00">runs</text>
+</svg>

@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A scheduled switch</title>
+<style>
+:root{
+  --ground:#F3F5F2; --panel:#FFFFFF; --ink:#17201C; --muted:#56635D; --line:#C9D3CD; --soft:#E7ECE8;
+  --ctrl:#0D6A64; --ctrl-soft:#D5ECE9; --a:#2D62C6; --b:#B06E14; --seek:#A3306B; --flush:#CC4434;
+  --good:#2B7A4B; --bad:#BC3328; --c:#6B4FB3;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --cond:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --ground:#0F1312; --panel:#161C1A; --ink:#E3E9E6; --muted:#97A59F; --line:#2D3834; --soft:#1F2724;
+    --ctrl:#43B5AB; --ctrl-soft:#18332F; --a:#7AA3F2; --b:#E3A24C; --seek:#E46FAC; --flush:#F2786A;
+    --good:#61C78C; --bad:#F27466; --c:#A98BF0;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --ground:#0F1312; --panel:#161C1A; --ink:#E3E9E6; --muted:#97A59F; --line:#2D3834; --soft:#1F2724;
+  --ctrl:#43B5AB; --ctrl-soft:#18332F; --a:#7AA3F2; --b:#E3A24C; --seek:#E46FAC; --flush:#F2786A;
+  --good:#61C78C; --bad:#F27466; --c:#A98BF0;
+}
+body{margin:0;background:transparent;color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:2px;padding-block:2px;display:flex;flex-direction:column;gap:22px}
+header{display:flex;flex-direction:column;gap:8px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ctrl)}
+h1{font-family:var(--cond);font-weight:600;font-size:clamp(26px,4vw,36px);line-height:1.1;margin:0;text-wrap:balance}
+.lead{max-width:68ch;color:var(--muted);margin:0}
+.tabs{display:none}
+.tab{font:500 14px/1 var(--sans);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:9px 14px;cursor:pointer}
+.tab .k{font-family:var(--mono);color:var(--muted);margin-right:6px}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--ground);border-color:var(--ink)}
+.tab[aria-selected="true"] .k{color:var(--ground);opacity:.7}
+.tab:focus-visible,.btn:focus-visible{outline:2px solid var(--ctrl);outline-offset:2px}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column}
+.stage-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px;padding:14px 18px 0}
+.stage-head h2{font-family:var(--cond);font-weight:600;font-size:20px;margin:0}
+.stage-head .sub{color:var(--muted);font-size:14px;max-width:62ch}
+.svgbox{overflow-x:auto;min-width:0}
+.wrap>*,.stage>*{min-width:0}
+.chip{white-space:normal}
+svg.scene{display:block;width:100%;min-width:620px;height:auto}
+.foot{display:flex;flex-direction:column;gap:12px;padding:0 18px 16px;border-top:1px solid var(--soft)}
+.caption{min-height:3.2em;font-size:16px;max-width:75ch;padding-top:12px;margin:0}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.btn{font:500 14px/1 var(--sans);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:9px 12px;cursor:pointer}
+.btn.primary{background:var(--ctrl);border-color:var(--ctrl);color:#fff;min-width:88px}
+.btn:disabled{opacity:.4;cursor:default}
+.steps{display:flex;gap:5px;margin-left:auto;align-items:center}
+.steps i{width:9px;height:9px;border-radius:50%;background:var(--line);display:block}
+.steps i.on{background:var(--ctrl)}
+.steps i.done{background:var(--muted)}
+.stepno{font-family:var(--mono);font-size:12px;color:var(--muted);margin-left:8px;font-variant-numeric:tabular-nums}
+.verdict{display:flex;flex-wrap:wrap;gap:8px;font-size:13px}
+.chip{font-family:var(--mono);font-size:12px;border-radius:4px;padding:4px 8px;border:1px solid var(--line);color:var(--muted)}
+.chip.good{color:var(--good);border-color:var(--good)}
+.chip.bad{color:var(--bad);border-color:var(--bad)}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 22px;font-size:13.5px;color:var(--muted)}
+.legend div{display:flex;gap:10px;align-items:center}
+.legend svg{flex:none}
+.note{font-size:13.5px;color:var(--muted);max-width:75ch}
+/* scene */
+.box rect{fill:var(--panel);stroke:var(--line);stroke-width:1.5;transition:stroke .4s,opacity .4s,fill .4s}
+.box text{fill:var(--ink);font-family:var(--sans);font-size:14px;font-weight:600}
+.box .st{fill:var(--muted);font-family:var(--mono);font-size:11.5px;font-weight:400}
+.box.srcA rect{stroke:var(--a)} .box.srcB rect{stroke:var(--b)}
+.box.staged rect{stroke-dasharray:6 4}
+.box.down{opacity:.38}
+.box.ctrl rect{fill:var(--ctrl-soft);stroke:var(--ctrl)}
+.box.ctrl.busy rect{stroke-width:3}
+.box.ctrl .st{fill:var(--ink);font-size:12px}
+.box.app rect{stroke:var(--muted)}
+.link{fill:none;stroke-width:3.5;transition:stroke-width .5s,opacity .5s}
+.link.A{stroke:var(--a)} .link.B{stroke:var(--b)} .link.out{stroke:var(--ink);stroke-width:3}
+.link.off{stroke-width:1.5;opacity:.35;stroke-dasharray:5 5}
+.wire{fill:none;stroke:var(--line);stroke-width:1.2;stroke-dasharray:3 4}
+.padx circle.core{fill:var(--panel);stroke:var(--ink);stroke-width:2}
+.padx text{font-family:var(--mono);font-size:13px;font-weight:500;fill:var(--ink)}
+.ring{fill:none;stroke:var(--ctrl);stroke-width:2.5;stroke-dasharray:4 3;transition:opacity .4s,stroke .4s}
+.ring.fired{stroke:var(--ctrl);stroke-dasharray:none;animation:pulse 1.1s ease-in-out infinite}
+.ring.cancel{stroke:var(--muted);stroke-dasharray:2 4}
+.ring.conflict{stroke:var(--bad);stroke-dasharray:none;stroke-width:4;animation:pulse .5s ease-in-out infinite}
+.ring.none{opacity:0}
+@keyframes pulse{50%{stroke-opacity:.25}}
+.armtext{font-family:var(--mono);font-size:11.5px;fill:var(--ctrl)}
+.armtext.cancel{fill:var(--muted);text-decoration:line-through}
+.armtext.conflict{fill:var(--bad)}
+.held rect{fill:var(--a);stroke:var(--panel);stroke-width:1.5}
+.dot{transition:fill .3s}
+.tl-a{fill:var(--a);opacity:.28} .tl-b{fill:var(--b);opacity:.28}
+.tl-t{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.tl-sw{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 3}
+.ph path{fill:var(--ink)} .ph line{stroke:var(--ink);stroke-width:2}
+.ph{transition:transform .9s cubic-bezier(.4,0,.2,1)}
+.offset{font-family:var(--mono);font-size:12px;fill:var(--b);transition:opacity .4s}
+.verdict-svg{font-family:var(--mono);font-size:12.5px}
+.tok text{font-family:var(--mono);font-size:11.5px;font-weight:500}
+.tok.seek path{fill:var(--seek)} .tok.seek text{fill:var(--seek)}
+.tok.flush rect{fill:var(--flush)} .tok.flush text{fill:var(--flush)}
+.tok.report circle{fill:var(--ctrl)} .tok.report text{fill:var(--ctrl)}
+.tok.call rect{fill:var(--panel);stroke:var(--seek);stroke-width:1.5} .tok.call text{fill:var(--seek)}
+.tok.seg rect{fill:var(--panel);stroke:var(--a);stroke-width:1.5} .tok.seg text{fill:var(--a)}
+.tok.drop text{fill:var(--bad)} .tok.drop rect{fill:var(--bad)}
+.label-sm{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+@media (prefers-reduced-motion: reduce){.ph,.box rect,.link,.ring{transition:none}.ring.fired,.ring.conflict{animation:none}}
+@media (max-width:560px){.steps{margin-left:0;width:100%}}
+
+.link.C{stroke:var(--c)}
+.box.mix rect{stroke:var(--ink)}
+.pad-t{font-family:var(--mono);font-size:10.5px;fill:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="stage" aria-live="polite">
+    <div class="stage-head">
+      <h2>A scheduled switch</h2>
+      <div class="sub">The streaming path only holds and signals; the change runs on the control task.</div>
+    </div>
+    <div class="svgbox">
+    <svg class="scene" viewBox="0 0 960 450" role="img" aria-label="A compositor pipeline where a scheduled switch replaces effect A with effect B">
+      <defs>
+        <path id="rCam" d="M85 174 L 295 174"/>
+        <path id="rA" d="M325 174 L 530 174"/>
+        <path id="rB" d="M325 174 C 338 174 338 262 350 262 L 480 262 C 505 262 505 174 530 174"/>
+        <path id="rScr" d="M85 354 L 530 354"/>
+        <path id="rOut" d="M650 264 L 885 264"/>
+        <path id="pReport" d="M318 152 C 330 115 390 95 430 78"/>
+      </defs>
+      <!-- application and control task -->
+      <line class="wire" x1="190" y1="46" x2="360" y2="46"/>
+      <line class="wire" x1="318" y1="152" x2="430" y2="78"/>
+      <g class="box app"><rect x="40" y="20" width="150" height="52" rx="6"/><text x="54" y="42">application</text><text class="st" x="54" y="61">waiting</text></g>
+      <g class="box ctrl" id="ctrlBox"><rect x="360" y="20" width="320" height="56" rx="6"/><text x="374" y="43">control task</text><text class="st" x="374" y="64" id="ctrlText">idle</text></g>
+      <!-- links -->
+      <use href="#rCam" class="link A"/>
+      <use href="#rA" class="link A" id="linkA"/>
+      <use href="#rB" class="link B off" id="linkB"/>
+      <use href="#rScr" class="link C"/>
+      <use href="#rOut" class="link out"/>
+      <!-- data in flight, under the elements -->
+      <g id="dots"></g>
+      <!-- elements -->
+      <g class="box srcA"><rect x="30" y="150" width="110" height="48" rx="6"/><text x="42" y="171">file</text><text class="st" x="42" y="189">talk.mp4</text></g>
+      <g class="box"><rect x="170" y="150" width="110" height="48" rx="6"/><text x="182" y="171">decodebin</text><text class="st" x="182" y="189">running</text></g>
+      <g class="box srcA" id="boxA"><rect x="350" y="150" width="130" height="48" rx="6"/><text x="362" y="171">effect A</text><text class="st" x="362" y="189" id="stA">running</text></g>
+      <g class="box srcB staged" id="boxB"><rect x="350" y="238" width="130" height="48" rx="6"/><text x="362" y="259">effect B</text><text class="st" x="362" y="277" id="stB">staged · Paused</text></g>
+      <g class="box"><rect x="30" y="330" width="110" height="48" rx="6"/><text x="42" y="351">screen</text><text class="st" x="42" y="369">source</text></g>
+      <g class="box"><rect x="170" y="330" width="110" height="48" rx="6"/><text x="182" y="351">convert</text><text class="st" x="182" y="369">running</text></g>
+      <g class="box mix"><rect x="530" y="150" width="120" height="228" rx="6"/><text x="544" y="258">compositor</text><text class="st" x="544" y="276">mixes both</text>
+        <text class="pad-t" x="538" y="168">sink_0</text><text class="pad-t" x="538" y="348">sink_1</text></g>
+      <g class="box"><rect x="690" y="240" width="110" height="48" rx="6"/><text x="702" y="261">encoder</text><text class="st" x="702" y="279">running</text></g>
+      <g class="box"><rect x="830" y="240" width="110" height="48" rx="6"/><text x="842" y="261">sink</text><text class="st" x="842" y="279">output</text></g>
+      <!-- pad X, decodebin's video source pad -->
+      <g class="padx">
+        <circle class="ring" id="ring" cx="310" cy="174" r="25"/>
+        <circle class="core" cx="310" cy="174" r="15"/>
+        <text x="310" y="179" text-anchor="middle">X</text>
+        <text class="armtext" id="armText" x="310" y="218" text-anchor="middle">scheduled: ≥ 10 s</text>
+      </g>
+      <g class="held" id="held" opacity="0"><rect x="324" y="166" width="16" height="16" rx="3"/></g>
+      <!-- stream time -->
+      <text class="label-sm" x="60" y="396">stream time</text>
+      <rect class="tl-a" x="60" y="402" width="280" height="18" rx="3"/>
+      <rect class="tl-b" x="340" y="402" width="560" height="18" rx="3"/>
+      <text class="tl-t" x="70" y="415">effect A</text>
+      <text class="tl-t" x="350" y="415">effect B</text>
+      <line class="tl-sw" x1="340" y1="396" x2="340" y2="426"/>
+      <text class="tl-t" x="60" y="442">0 s</text>
+      <text class="tl-t" x="340" y="442" text-anchor="middle">10 s</text>
+      <text class="tl-t" x="620" y="442" text-anchor="middle">20 s</text>
+      <text class="tl-t" x="900" y="442" text-anchor="end">30 s</text>
+      <g class="ph" id="ph"><line x1="0" y1="398" x2="0" y2="424"/><path d="M-6 392 L6 392 L0 400 Z"/></g>
+      <g id="toks"></g>
+    </svg>
+    </div>
+    <div class="foot">
+      <p class="caption" id="caption"></p>
+      <div class="controls">
+        <button class="btn" id="bRestart" type="button">↺ Restart</button>
+        <button class="btn" id="bPrev" type="button">← Back</button>
+        <button class="btn primary" id="bPlay" type="button">▶ Play</button>
+        <button class="btn" id="bNext" type="button">Next →</button>
+        <div class="steps" id="steps"></div>
+      </div>
+      <div class="verdict"><span class="chip">the design: scheduling comes after the first transaction API</span></div>
+    </div>
+  </section>
+
+  <div class="legend">
+    <div><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="5" fill="var(--a)"/></svg>file data</div>
+    <div><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="5" fill="var(--c)"/></svg>screen data</div>
+    <div><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="6" fill="var(--ctrl)"/></svg>pad X reporting to the control task</div>
+    <div><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10" fill="none" stroke="var(--ctrl)" stroke-width="2.5" stroke-dasharray="4 3"/></svg>a switch scheduled on pad X</div>
+    <div><svg width="18" height="18" viewBox="0 0 18 18"><rect x="2" y="2" width="14" height="14" rx="3" fill="var(--a)"/></svg>a frame held at X</div>
+  </div>
+</div>
+<script>
+(() => {
+const NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const X = s => 60 + s * 28;
+let gen = 0, instant = false;
+
+/* data routes: shown routes draw their dots, moving routes advance them */
+const ROUTES = {
+  cam: { path: "rCam", color: "var(--a)", n: 4 },
+  A:   { path: "rA",   color: "var(--a)", n: 4 },
+  B:   { path: "rB",   color: "var(--a)", n: 5 },
+  scr: { path: "rScr", color: "var(--c)", n: 6 },
+  out: { path: "rOut", color: "var(--ink)", n: 4 },
+};
+for (const r of Object.values(ROUTES)) r.phase = 0;
+let shown = new Set(), moving = new Set();
+function show(keys){ shown = new Set(keys); }
+function move(keys){ moving = new Set(keys); }
+
+function link(k, on){ $("link" + k).classList.toggle("off", !on); }
+function box(k, text, mode){
+  const g = $("box" + k); $("st" + k).textContent = text;
+  g.classList.toggle("staged", mode === "staged"); g.classList.toggle("down", mode === "down");
+}
+function arm(state, text){
+  $("ring").setAttribute("class", "ring " + (state === "armed" ? "" : state));
+  $("armText").textContent = text || "";
+}
+function held(on){ $("held").setAttribute("opacity", on ? 1 : 0); }
+function ctrl(text, busy){ $("ctrlText").textContent = text; $("ctrlBox").classList.toggle("busy", !!busy); }
+function playhead(s, now){
+  const ph = $("ph");
+  if (now || instant || reduce){ ph.style.transition = "none"; ph.style.transform = `translateX(${X(s)}px)`; ph.getBoundingClientRect(); ph.style.transition = ""; }
+  else ph.style.transform = `translateX(${X(s)}px)`;
+}
+function reset(){
+  $("toks").innerHTML = "";
+  link("A", true); link("B", false);
+  box("A", "running", "playing"); box("B", "staged · Paused", "staged");
+  arm("armed", "scheduled: ≥ 10 s"); held(false); ctrl("idle", false);
+  show(["cam", "A", "scr", "out"]); move(["cam", "A", "scr", "out"]);
+  playhead(3, true);
+}
+
+/* dots */
+const dotsG = $("dots");
+let last = 0;
+function draw(){
+  dotsG.innerHTML = "";
+  for (const k of shown){
+    const r = ROUTES[k], p = $(r.path), L = p.getTotalLength();
+    for (let i = 0; i < r.n; i++){
+      const pt = p.getPointAtLength((r.phase * 70 + i * L / r.n) % L);
+      const c = document.createElementNS(NS, "circle");
+      c.setAttribute("cx", pt.x); c.setAttribute("cy", pt.y); c.setAttribute("r", 4.5);
+      c.setAttribute("fill", r.color);
+      dotsG.appendChild(c);
+    }
+  }
+}
+function tick(t){
+  const dt = last ? (t - last) / 1000 : 0; last = t;
+  if (!reduce) for (const k of moving) ROUTES[k].phase += dt;
+  draw();
+  requestAnimationFrame(tick);
+}
+
+/* a token travelling a path */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function wait(ms){ if (instant || reduce) return; const my = gen; await sleep(ms); if (my !== gen) throw "stop"; }
+async function report(){
+  const g = document.createElementNS(NS, "g"); g.setAttribute("class", "tok report");
+  const c = document.createElementNS(NS, "circle"); c.setAttribute("r", 7); g.appendChild(c);
+  const t = document.createElementNS(NS, "text"); t.textContent = "fired"; t.setAttribute("y", -12); t.setAttribute("text-anchor", "middle"); g.appendChild(t);
+  $("toks").appendChild(g);
+  const p = $("pReport"), L = p.getTotalLength(), my = gen;
+  const place = d => { const pt = p.getPointAtLength(d); g.setAttribute("transform", `translate(${pt.x},${pt.y})`); };
+  if (instant || reduce){ place(L); g.remove(); return; }
+  await new Promise((res, rej) => {
+    const t0 = performance.now(), dur = 900;
+    const step = now => {
+      if (my !== gen) return rej("stop");
+      const f = Math.min(1, (now - t0) / dur), e = f < .5 ? 2*f*f : 1 - Math.pow(-2*f + 2, 2) / 2;
+      place(L * e); f < 1 ? requestAnimationFrame(step) : res();
+    };
+    requestAnimationFrame(step);
+  });
+  g.remove();
+}
+
+const steps = [
+  ["A compositor mixes a video file and a screen capture; its output is encoded and sent to a sink. The file's video goes through effect A. Effect B is staged: in the pipeline, brought up to Paused, linked to nothing. A switch is scheduled on pad X, decodebin's video output: when stream time reaches 10 s, replace effect A with effect B.", async()=>{}],
+  ["Stream time reaches 10 s. The first video frame at or after 10 s arrives at X, and X holds it. The screen capture keeps arriving at the compositor.", async()=>{ playhead(10); await wait(900); held(true); move(["scr"]); arm("fired", "fired at 10 s"); }],
+  ["X tells the control task and waits. No streaming thread changes anything in the graph.", async()=>{ await report(); ctrl("commit: effect A → effect B", true); }],
+  ["The control task applies the whole change as one operation: unlink effect A, link effect B between X and the compositor, take effect A down.", async()=>{ await wait(300); link("A", false); link("B", true); box("A", "taken down", "down"); box("B", "linked", "playing"); show(["cam", "B", "scr", "out"]); arm("none", ""); }],
+  ["X lets the held frame go into effect B, and the file's video follows it. The switch is done.", async()=>{ held(false); move(["cam", "B", "scr", "out"]); ctrl("idle", false); playhead(13); }],
+];
+
+/* player */
+let step = 0, playing = false;
+function chrome(){
+  $("caption").textContent = steps[step][0];
+  const st = $("steps"); st.innerHTML = "";
+  steps.forEach((_, i) => { const d = document.createElement("i"); d.className = i === step ? "on" : i < step ? "done" : ""; st.appendChild(d); });
+  const n = document.createElement("span"); n.className = "stepno"; n.textContent = `${step + 1} / ${steps.length}`; st.appendChild(n);
+  $("bPrev").disabled = step === 0; $("bNext").disabled = step === steps.length - 1 && !playing;
+  $("bPlay").textContent = playing ? "❚❚ Pause" : (step === steps.length - 1 ? "↺ Replay" : "▶ Play");
+}
+async function goTo(n, animate){
+  const my = ++gen; step = n; chrome();
+  instant = true; reset();
+  try { for (let i = 0; i < n; i++) await steps[i][1](); } catch(e){}
+  instant = false;
+  if (my !== gen) return false;
+  try {
+    if (animate) await steps[n][1]();
+    else { instant = true; await steps[n][1](); instant = false; }
+  } catch(e){ instant = false; return false; }
+  return my === gen;
+}
+async function play(){
+  playing = true; chrome();
+  if (step === steps.length - 1){ if (!await goTo(0, false)) return; await wait(700).catch(()=>{}); }
+  while (playing && step < steps.length - 1){
+    const ok = await goTo(step + 1, true);
+    if (!ok || !playing) return;
+    try { await wait(1600); } catch(e){ return; }
+  }
+  playing = false; chrome();
+}
+function stop(){ playing = false; chrome(); }
+$("bPlay").addEventListener("click", () => { if (playing){ stop(); goTo(step, false); } else play(); });
+$("bNext").addEventListener("click", () => { stop(); if (step < steps.length - 1) goTo(step + 1, true); });
+$("bPrev").addEventListener("click", () => { stop(); if (step > 0) goTo(step - 1, false); });
+$("bRestart").addEventListener("click", () => { stop(); goTo(0, false); });
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") $("bNext").click();
+  else if (e.key === "ArrowLeft") $("bPrev").click();
+  else if (e.key === " "){ e.preventDefault(); $("bPlay").click(); }
+});
+goTo(0, false);
+requestAnimationFrame(tick);
+})();
+</script>
+<script>
+(() => {
+  const wrap = document.querySelector(".wrap");
+  const send = () => parent.postMessage({ demoHeight: Math.ceil(wrap.getBoundingClientRect().height) + 4 }, "*");
+  new ResizeObserver(send).observe(wrap);
+  window.addEventListener("load", send);
+})();
+</script>
+</body>
+</html>
