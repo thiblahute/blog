@@ -80,7 +80,7 @@ In order to make gst-validate usage simple, we created command line tools that a
 
 ### The gst-validate pipeline launcher
 
-This is a command line pipeline launcher similar to gst-launch. That tool uses the gst-launch pipeline description syntax and make sure that the pipeline is monitored and that the users will have all the reported information from the GstValidate infrastructure. As you can expect, you can monitor the playback of a media file using [playbin](gstreamer.freedesktop.org/data/doc/gstreamer/head/gst-plugins-base-plugins/html/gst-plugins-base-plugins-playbin.html) as follow:
+This is a command line pipeline launcher similar to gst-launch. That tool uses the gst-launch pipeline description syntax and make sure that the pipeline is monitored and that the users will have all the reported information from the GstValidate infrastructure. As you can expect, you can monitor the playback of a media file using [playbin](https://gstreamer.freedesktop.org/documentation/playback/playbin.html) as follow:
 
     gst-validate-1.0 playbin uri=file:///.../file.ogg
 
