@@ -41,6 +41,9 @@ buildFuture = true
     name = "gitlab"
     url = "https://gitlab.freedesktop.org/thiblahute"
   [[params.socialIcons]]
+    name = "matrix"
+    url = "https://matrix.to/#/@tsaunier:igalia.com"
+  [[params.socialIcons]]
     name = "rss"
     url = "index.xml"
 
