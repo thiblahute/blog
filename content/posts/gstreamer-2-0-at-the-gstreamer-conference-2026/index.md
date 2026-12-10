@@ -18,19 +18,19 @@ GStreamer project has not made any decision about 2.0.
 
 The [GStreamer 2.0 session][session] had four parts:
 
-- **[Whither GStreamer 2.0?][tim]**, by Tim-Philipp Müller (Centricular): an
+- **[Whither GStreamer 2.0?][tim]** ([video][tim-video]), by Tim-Philipp Müller (Centricular): an
   overview of what we know and don't know about the shape of 2.0 and how we
   might get there, followed by a panel discussion to bounce ideas around,
   identify priorities and collect input from the audience.
-- **[GStreamer 2.x without breaking API?][edward]**, by Edward Hervey
+- **[GStreamer 2.x without breaking API?][edward]** ([video][edward-video]), by Edward Hervey
   (Centricular): a short talk proposing to port all the 1.x elements to Rust
   now. It would make GStreamer safer today, and make moving the core to Rust
   much simpler later.
-- **[Let's (re) negotiate!][mathieu]**, by Mathieu Duponchelle (Centricular):
+- **[Let's (re) negotiate!][mathieu]** ([video][mathieu-video]), by Mathieu Duponchelle (Centricular):
   experiments with new, non backwards compatible negotiation designs, which
   keep what the current system can do while fixing its shortcomings.
-- **[Let's solve our long standing issues: time for GStreamer 2.0?][mine]**, my
-  talk, summarized below.
+- **[Let's solve our long standing issues: time for GStreamer 2.0?][mine]**
+  ([video][mine-video]), my talk, summarized below.
 
 Two talks were already about this work, Mathieu's experiments with negotiation
 and my new core, so we decided to build a whole session around the future of
@@ -92,7 +92,7 @@ should have to jump all at once.
 
 ## The panel
 
-After the talks came the panel discussion, moderated by Tim, with Nicolas
+After the talks came the [panel discussion][panel-video], moderated by Tim, with Nicolas
 Dufresne (Collabora), Sebastian Dröge, Jan Schmidt and Mathieu Duponchelle
 (Centricular), Håvard Graff (Pexip), and myself, Thibault Saunier (Igalia). It
 stayed at a high level rather than going into designs, and it showed a broad
@@ -200,7 +200,7 @@ I would also like to get people hacking on it together: I have proposed a
 hackfest **dedicated to GStreamer 2.0 hacking**, possibly hosted in Santiago de
 Chile, where I live.
 
-The recordings of the session will be on the
+The recordings of the whole session, talks and panel, are on the
 [conference video archive][videos].
 
 [conf]: https://gstreamer.freedesktop.org/conference/2026/
@@ -211,4 +211,9 @@ The recordings of the session will be on the
 [mine]: https://indico.freedesktop.org/event/14/contributions/625/
 [repository]: https://gitlab.freedesktop.org/thiblahute/gstreamer2
 [wishlist]: https://notes.gstreamer.org/lTrOaKD8T0G9W80wEcU2fQ?view
-[videos]: https://gstconf.ubicast.tv/channels/#gstreamer-conference-2026
+[videos]: https://gstconf.ubicast.tv/channels/#gstreamer-20
+[tim-video]: https://gstconf.ubicast.tv/videos/whither-gstreamer-20/
+[edward-video]: https://gstconf.ubicast.tv/videos/gstreamer-2x-without-breaking-api/
+[mathieu-video]: https://gstconf.ubicast.tv/videos/lets-re-negotiate/
+[mine-video]: https://gstconf.ubicast.tv/videos/lets-solve-our-long-standing-issues-time-for-gstreamer-20/
+[panel-video]: https://gstconf.ubicast.tv/videos/gstreamer-20-panel-discussion/
